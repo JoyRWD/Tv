@@ -6121,10 +6121,10 @@
       if (!cfg || typeof cfg !== "object") return;
       var label = cfg.label || cfg.name || "HDMI";
       var icon = cfg.icon || "hdmi";
-      var matchId = null;
+      var matchId = null, found = null;
 
       if (detected.length) {
-        var found = detected.filter(function (d) {
+        found = detected.filter(function (d) {
           if (cfg.id && d.id === cfg.id) return true;
           if (cfg.port && (d.label || "").toLowerCase().indexOf("hdmi " + cfg.port) >= 0) return true;
           if (cfg.port && new RegExp("hw" + cfg.port + "(?!\\d)", "i").test(d.id || "")) return true;   // "hw1" is not "HW15"
@@ -6142,7 +6142,9 @@
         name: label,
         icon: icon,
         image: typeof cfg.image === "string" && /^\w[\w./-]*\.(svg|png|jpe?g|webp)$/i.test(cfg.image) && cfg.image.indexOf("..") < 0 && cfg.image.indexOf("//") < 0 ? cfg.image : null,
-        package: "input:" + matchId
+        package: "input:" + matchId,
+        found: !!found,
+        fixed: !!(cfg.id || cfg.port)
       });
     });
     return list;
@@ -6175,10 +6177,13 @@
       return { kind: "screen", id: sc.id, name: sc.name, ready: sc.ready, note: sc.note, noteKey: sc.note_key, noteVars: sc.note_vars, package: "screen:" + sc.id };
     });
     var inputs = resolveInputs();
-    var shown = rest.filter(function (a) { return !tucked(a); });
+    var mine = typeof homeOrder === "function" ? homeOrder() : [];
+    var shown = rest.filter(function (a) { return !tucked(a) || mine.indexOf(a.package) >= 0; });
     var keep = Math.max(0, DOCK_APPS - inputs.length);   // pinned inputs take dock places, so they are never pushed behind More apps
-    var items = shown.slice(0, keep).concat(inputs, shown.slice(keep), screens, rest.filter(tucked));
-    var line = Math.min(DOCK_APPS, shown.length + inputs.length);
+    var own = shown.filter(function (a) { return mine.indexOf(a.package) >= 0; }).length;
+    if (own) keep = Math.min(keep, own);   // home.app_order: the dock holds those apps only, the rest are behind More apps
+    var items = shown.slice(0, keep).concat(inputs, shown.slice(keep), screens, rest.filter(function (a) { return shown.indexOf(a) < 0; }));
+    var line = Math.min(DOCK_APPS, (own ? keep : shown.length) + inputs.length);
     var o = data.order;
     if (o && o.saved) {
       var at = {};
@@ -7630,6 +7635,9 @@
     if (a.kind === "smart") { openSmart(); return; }
     if (a.kind === "devmode") { openDevMode(); return; }
     if (a.kind === "input") {
+      // looked for by name only (home.inputs "device" or "match") and not there now, a console that is off or that the
+      // TV does not name: the TV's inputs to pick from, never a press that does nothing
+      if (!a.found && !a.fixed && inputList().length) { openInputs(); return; }
       var done = false;
       if (TV && TV.openInput) { try { done = !!TV.openInput(a.id); } catch (e) {} }
       if (!done && !OFFLINE) {
@@ -11054,9 +11062,12 @@
         banner: TV.bannerUrl ? TV.bannerUrl(a.package) : "http://tvos.invalid/banner/" + a.package };   // the launcher makes one when the app has none
     });
   }
+  function homeOrder() { return Array.isArray(HOME.app_order) ? HOME.app_order : []; }
   function sortApps(list) {
     var rank = function (p) {
-      var i = APP_ORDER.indexOf(p);
+      var i = typeof homeOrder === "function" ? homeOrder().indexOf(p) : -1;
+      if (i >= 0) return i - 1000;   // home.app_order: the household's own apps, before everything
+      i = APP_ORDER.indexOf(p);
       if (i >= 0) return i;
       i = APP_LAST.indexOf(p);
       return i >= 0 ? 2000 + i : 1000;

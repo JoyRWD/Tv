@@ -8,6 +8,8 @@ start sooner and answer the remote quicker on one TCL Smart TV Pro (Android TV 1
 | Smaller, joined page | `custom/fast-web.mjs` | 44 script files (4.13 MB) become 3 (1.41 MB) and 3 stylesheets become 1. English only: the other languages' words are left out |
 | Quicker movement | `custom/fast.css` | The highlight and the rows move in about half the time |
 | Scenes change every 60 s, not 20 | `config.example.json` | A third of the full-screen fades |
+| Your own dock | `home.app_order`, `home.inputs` | Only your apps in the dock, in your order. A console tile found by name, or the inputs menu when the TV does not name it |
+| Five extra scenes, a start-up progress bar | from couch-tv's main | Not yet in a release |
 | Clock redraws only when it changes | upstream commit `9678f137` | From couch-tv's main, not yet in a release |
 
 The Updates screen is off in this build: the official releases are signed with another key and could not install over it.

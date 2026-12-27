@@ -11,6 +11,9 @@ export TV_IP
 APK=${APK:-$ROOT/dist/couch-tv-home-fast.apk}
 case "$APK" in /*) ;; *) APK="$(pwd)/$APK" ;; esac
 export APK
+# The household's own settings: couch-tv-config.json beside the app file, else config.json in this folder
+if [ -z "${COUCH_CONFIG:-}" ] && [ -f "$(dirname "$APK")/couch-tv-config.json" ]; then COUCH_CONFIG="$(dirname "$APK")/couch-tv-config.json"; fi
+[ -z "${COUCH_CONFIG:-}" ] || { export COUCH_CONFIG; echo "Settings: $COUCH_CONFIG"; }
 PY=${PY:-$ROOT/.venv/bin/python}
 PKG=app.couchtv.launcher
 tv() { "$PY" "$ROOT/tv-home/tools/tvadb.py" "$@"; }

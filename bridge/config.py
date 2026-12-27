@@ -69,7 +69,7 @@ if PAIRING_KEY and not re.fullmatch(r"[A-Za-z0-9_-]{12,128}", PAIRING_KEY):
 CLIENT_NAME = CONFIG.get("client_name", "Couch TV bridge")
 
 # Languages accepted by the TV home and its settings (tv-home/web/i18n.js).
-LANGUAGES = ("en", "es", "es-MX", "it", "de", "tr", "fr", "sr-Latn-RS", "nl", "he", "cs", "pl", "pt", "ar", "ro", "zh-CN")
+LANGUAGES = ("en", "en-GB", "es", "es-MX", "it", "de", "tr", "fr", "sr-Latn-RS", "nl", "he", "cs", "pl", "pt", "ar", "ro", "zh-CN")
 # Where shows stream (JustWatch) and what the prompts call the country: "country" in config.json.
 # Without it: the country of the home's language, where it has one of its own (Italian: IT,
 # German: DE, Turkish: TR, Serbian: RS, Dutch: BE, Hebrew: IL, Czech: CZ, Polish: PL, Brazilian Portuguese: BR, Arabic: SA, Romanian: RO, Simplified Chinese: CN), else AU.
@@ -642,6 +642,9 @@ def _home(h):
     out["smart_idle"] = _smart_idle(h.get("smart_idle"))
     if "inputs" in h:
         out["inputs"] = _inputs(h.get("inputs"))
+    # the apps in the dock, in order, by Android package name; every other app is behind More apps
+    if isinstance(h.get("app_order"), list):
+        out["app_order"] = [p for p in h["app_order"] if isinstance(p, str) and re.fullmatch(r"[A-Za-z]\w*(\.\w+)+", p)][:10]
     tl = _twitch_live(h.get("twitch_live"))
     if tl:
         out["twitch_live"] = tl
