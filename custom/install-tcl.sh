@@ -19,21 +19,21 @@ tv() { "$PY" "$ROOT/tv-home/tools/tvadb.py" "$@"; }
 tv ping
 
 LOG=$(mktemp)
-trap 'rm -f "$LOG"' EXIT
+trap 'rm -f "$LOG" "$LOG.rc"' EXIT
+apply() { { sh "$ROOT/tv-home/tools/apply.sh" 2>&1; echo $? > "$LOG.rc"; } | tee "$LOG"; return "$(cat "$LOG.rc")"; }
 echo "Installing (this can take a few minutes on a TCL)..."
-if ! tv install "$APK" > "$LOG" 2>&1; then
-  if grep -q "UPDATE_INCOMPATIBLE\|signatures do not match\|VERSION_DOWNGRADE" "$LOG"; then
-    echo "The Couch TV on the TV now is signed with another key (or is newer), so it has to come off first."
-    echo "That clears its settings on the TV: app order, look, town. Your apps and their sign-ins are not touched."
-    printf "Remove it and install this one? Type yes: "
-    read -r answer
-    [ "$answer" = yes ] || { echo "Nothing was changed."; exit 1; }
-    tv shell "pm uninstall $PKG"
-  else
-    cat "$LOG"; exit 1
-  fi
+if ! apply; then
+  grep -q "UPDATE_INCOMPATIBLE\|signatures do not match\|VERSION_DOWNGRADE" "$LOG" || exit 1
+  echo
+  echo "That is expected the first time: the Couch TV on the TV now is signed with another key (or is newer),"
+  echo "so it has to come off first. That clears its settings on the TV: app order, look, town."
+  echo "Your other apps and their sign-ins are not touched."
+  printf "Remove it and install this one? Type yes: "
+  read -r answer
+  [ "$answer" = yes ] || { echo "Stopped. The Couch TV you had is still there."; exit 1; }
+  tv shell "pm uninstall $PKG"
+  apply
 fi
-sh "$ROOT/tv-home/tools/apply.sh"
 
 # TCL's own boot manager stops the Home button watch unless it is allowed (docs/TROUBLESHOOTING.md)
 tv shell "appops set $PKG AUTO_START allow" || echo "This TV has no AUTO_START setting: fine if it is not a TCL."
