@@ -1,0 +1,8 @@
+/* The fast build's own rules, after the home's stylesheets (custom/fast-web.mjs).
+   The remote feels quicker when what it moves arrives sooner: the same movement, about half the time. */
+.shelf-track { transition-duration: 170ms; }
+.tile, .face, .ncard, .theme-night .shelf { transition-duration: 140ms; }
+html.dock-mac.theme-night .app, html.dock-mac.theme-night .grid { transition-duration: 150ms; }
+html.dock-mac.theme-night .app .label { transition-duration: 120ms, 150ms; }
+.people.head, .person, .qbtn, .srow, .ssec, .grow, .nb { transition-duration: 120ms; }
+html.lighter .shelf-track, html.lighter .tile, html.lighter .ncard { transition-duration: 110ms; }

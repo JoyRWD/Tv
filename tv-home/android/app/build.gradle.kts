@@ -191,7 +191,9 @@ val configFile: File = (project.findProperty("configJson") as String?)?.let { fi
     ?: repoRoot.resolve("config.example.json")
 
 val bundleTvWeb = tasks.register<BundleTvWeb>("bundleTvWeb") {
-    web.set(rootProject.layout.projectDirectory.dir("../web"))
+    // -PwebDir=<path>: another copy of the page, the fast one custom/build.sh makes
+    val webDir = project.findProperty("webDir") as String?
+    if (webDir != null) web.set(file(webDir)) else web.set(rootProject.layout.projectDirectory.dir("../web"))
     configJson.set(configFile)
     phonePage.set(rootProject.layout.projectDirectory.dir("../../on-tv/web"))
     outputDir.set(layout.buildDirectory.dir("generated/tvweb"))

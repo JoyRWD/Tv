@@ -28,7 +28,7 @@
   "home": {
     "look": "night",
     "scenes": ["night", "golden", "water", "fog", "dawn"],
-    "scene_seconds": 20,
+    "scene_seconds": 60,
     "dock_size": 10,
     "sun_sync": false,
     "hide_packages": []
